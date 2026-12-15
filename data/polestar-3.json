@@ -1,5 +1,14 @@
 [
  {
+  "version": "P3.3.10",
+  "notes": [
+   "This software update is available for Polestar 3 vehicles with the new core computer and provides general improvements and bug fixes, including:",
+   "Bug fix for when seat height was not adjusted according to profile settings. This is now resolved.",
+   "Bug fix for when cleaning of the rear camera was activated during non-required events, e.g. driving forward. The cleaning is now activated only when needed."
+  ],
+  "first_seen": "2026-12-15"
+ },
+ {
   "version": "P3.2.12",
   "notes": [
    "This software update is available for all Polestar 3 vehicles that have been upgraded with the new core computer.",

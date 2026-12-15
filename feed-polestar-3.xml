@@ -6,7 +6,16 @@
     <atom:link href="https://alexmicky19.github.io/polestar-updates/feed-polestar-3.xml" rel="self" type="application/rss+xml"/>
     <description>New Polestar 3 software versions and their release notes, sourced from Polestar's owner's manual. Unofficial.</description>
     <language>en-GB</language>
-    <lastBuildDate>Mon, 07 Dec 2026 20:45:17 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 03:35:29 +0000</lastBuildDate>
+    <item>
+      <title>Polestar 3 software P3.3.10</title>
+      <link>https://alexmicky19.github.io/polestar-updates/#polestar-3-P3-3-10</link>
+      <guid isPermaLink="false">polestar-3-P3.3.10</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <description>• This software update is available for Polestar 3 vehicles with the new core computer and provides general improvements and bug fixes, including:
+• Bug fix for when seat height was not adjusted according to profile settings. This is now resolved.
+• Bug fix for when cleaning of the rear camera was activated during non-required events, e.g. driving forward. The cleaning is now activated only when needed.</description>
+    </item>
     <item>
       <title>Polestar 3 software P3.2.12</title>
       <link>https://alexmicky19.github.io/polestar-updates/#polestar-3-P3-2-12</link>
