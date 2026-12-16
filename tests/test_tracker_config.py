@@ -24,7 +24,7 @@ class TrackerConfigurationTests(unittest.TestCase):
 
     def test_all_four_models_are_configured(self):
         expected = {
-            "polestar-2": ("html", None),
+            "polestar-2": ("incar", None),
             "polestar-3": ("api", "359"),
             "polestar-4": ("api", "814"),
             "polestar-5": ("api", "824"),
@@ -37,10 +37,16 @@ class TrackerConfigurationTests(unittest.TestCase):
 
     def test_model_sources_and_manual_urls_are_valid(self):
         for model in self.models:
-            self.assertIn(model["source"], {"html", "api"})
+            self.assertIn(model["source"], {"html", "api", "incar"})
             self.assertIn(model["slug"], model["manual_url"])
             if model["source"] == "api":
                 self.assertTrue(model.get("model_code"))
+            if model["source"] == "incar":
+                self.assertTrue(model.get("project_code"))
+                self.assertTrue(model.get("market_id"))
+
+    def test_incar_source_uses_placeholder_vin(self):
+        self.assertIn('INCAR_PLACEHOLDER_VIN = "LPSVSEDEEML000000"', self.scraper)
 
     def test_api_uses_verified_host_only(self):
         self.assertIn('"https://support-car-content.volvo.care"', self.scraper)

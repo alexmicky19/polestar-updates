@@ -1,0 +1,68 @@
+[
+ {
+  "qb": "R10192",
+  "markets": [
+   "fr-ca",
+   "us"
+  ],
+  "title": "QB-R10192",
+  "text": [
+   "Your vehicle has received a software update containing the fix for a non-compliance recall action:",
+   "We have identified that when the vehicle is shifted into reverse, the 360° view may be shown in the center display, rather than the rear view. This does not comply with the Canadian regulation, which requires the longer rear view to be shown as a default instead of the 360° view.",
+   "By installing this update, your vehicle will be corrected to ensure product compliance. The update does not hold any other content."
+  ],
+  "first_seen": "2026-12-16"
+ },
+ {
+  "qb": "R10193",
+  "markets": [
+   "kr"
+  ],
+  "title": "QB-R10193",
+  "text": [
+   "고객님의 차량은 국내 안전 기준 위반 리콜에 대한 개선 소프트웨어 업데이트 소식을 수신하였습니다.",
+   "당사는 계기판 소프트웨어의 속도계 설정 값 오류로 인해 계기판에 표시되는 속도가 실제 차량 속도보다 약 1~3km/h 낮게 표시되는 것을 확인하였습니다. 대한민국의 자동차 안전 기준은 속도계에 표시되는 속도가 실제 속도보다 높게 표시되어야 한다고 규정하고 있습니다.",
+   "이 소프트웨어를 설치함으로써 고객님의 차량은 국내 기준을 준수하도록 업데이트됩니다. 이번 소프트웨어에는 해당 리콜 관련 개선 사항만 포함하고 있고, 다른 내용은 없습니다."
+  ],
+  "first_seen": "2026-12-16"
+ },
+ {
+  "qb": "RP1016",
+  "markets": [
+   "ar-sa",
+   "au",
+   "cn",
+   "cz",
+   "de",
+   "dk",
+   "en-cn",
+   "en-middleeast",
+   "es",
+   "es-us",
+   "fi",
+   "fr",
+   "fr-ca",
+   "hu",
+   "il",
+   "it",
+   "jp",
+   "kr",
+   "nl",
+   "nl-be",
+   "no",
+   "pl",
+   "pt",
+   "se",
+   "th",
+   "uk",
+   "us"
+  ],
+  "title": "QB-RP1016",
+  "text": [
+   "Your vehicle has received a software update containing a fix for a recall action related to rear camera view.",
+   "We have identified that the rear camera view may have limited visualization when reverse gear is engaged, that in some vehicles may affect driver's rear visibility.",
+   "Please install the software update to improve the performance of your rear camera view."
+  ],
+  "first_seen": "2026-12-16"
+ }
+]
