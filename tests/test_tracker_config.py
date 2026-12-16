@@ -43,7 +43,8 @@ class TrackerConfigurationTests(unittest.TestCase):
                 self.assertTrue(model.get("model_code"))
 
     def test_api_uses_verified_host_only(self):
-        self.assertIn('"https://support-car-content.volvo.care"', self.scraper)
+        self.assertIn('"https://support-car-content-polestar.weu-prod.ecpaz.volvocars.biz"', self.scraper)
+        self.assertNotIn('"https://support-car-content.volvo.care"', self.scraper)
         self.assertNotIn('"https://support-car-content.polestar.volvo.care"', self.scraper)
         self.assertIn("for base in API_BASES:", self.scraper)
 

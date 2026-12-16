@@ -32,9 +32,9 @@ every version is dated by **"First tracked"** — when this tracker first observ
   (`releaseNotes.content.body`). Polestar 2 is **not** exposed by the JSON API, so
   it stays HTML-scraped.
 - **Polestar 3** — read from Polestar's public, unauthenticated release-notes JSON
-  API. The scraper uses the current Volvo car-content hostname
-  (`support-car-content.volvo.care`); the old Polestar-prefixed host no longer
-  resolves reliably on GitHub-hosted runners. Each version carries a `cmsSoftwareVersion` **build-week
+  API. The scraper uses Volvo's Azure car-content hostname
+  (`support-car-content-polestar.weu-prod.ecpaz.volvocars.biz`); the `volvo.care`
+  hostnames stopped working in November 2026. Each version carries a `cmsSoftwareVersion` **build-week
   code** in `YYWW` form (e.g. `26380` → 2026, ISO week 38). This is when the build
   was **registered**, not released, so it is shown for traceability only.
 - **Polestar 4** — primary source is the public release-notes JSON API

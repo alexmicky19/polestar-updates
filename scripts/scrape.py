@@ -60,10 +60,11 @@ MODELS = [
     },
 ]
 
-# Public, unauthenticated Volvo/Polestar release-notes API. The current Volvo
-# support host is used by the live car-content release-notes endpoints. The old
-# Polestar-prefixed hostname no longer resolves on GitHub-hosted runners.
-API_BASES = ("https://support-car-content.volvo.care",)
+# Public, unauthenticated Volvo/Polestar release-notes API. The volvo.care
+# hostnames (support-car-content.volvo.care and the Polestar-prefixed one) stopped
+# working in November 2026: one returns 404 for every model, the other no longer
+# resolves. The same service is still served from Volvo's Azure host below.
+API_BASES = ("https://support-car-content-polestar.weu-prod.ecpaz.volvocars.biz",)
 API_BASE = API_BASES[0]
 
 # Lists every model and the software versions Polestar has *registered* (incl. builds
