@@ -96,7 +96,9 @@ in `index.html`, and drives the per-model feeds. A GitHub Action refreshes it:
   regenerates `index.html` + `data/*.json` + `feed-*.xml`, and commits only if something
   changed. GitHub Pages then redeploys automatically.
 - When a **genuinely new version** (not a reworded existing one) appears, the workflow
-  opens a **GitHub issue** per new version so the maintainer is notified by email. The
+  opens a **GitHub issue** per new version so the maintainer is notified by email.
+  Each issue is labelled with its model (`polestar-2` … `polestar-5`) and
+  `software-update`, so the issue list can be filtered per car. The
   first run after a new model is added is treated as a bootstrap import and does not
   open issues for the backfilled history.
 
