@@ -111,7 +111,27 @@ jobs:
               'polestar-4': 'https://www.polestar.com/uk/manual/polestar-4/2026/software-updates/',
               'polestar-5': 'https://www.polestar.com/uk/manual/polestar-5/2026/software-updates/',
             };
+            // One label per model (e.g. polestar-2) plus a shared one, so issues can be
+            // filtered per car. Created on first use; an existing label is left as is.
+            const labelColours = {
+              'polestar-2': '1d76db', 'polestar-3': '0e8a16',
+              'polestar-4': 'd93f0b', 'polestar-5': '5319e7',
+              'software-update': 'ededed',
+            };
+            const ensureLabel = async (name) => {
+              try {
+                await github.rest.issues.getLabel({ owner: context.repo.owner, repo: context.repo.repo, name });
+              } catch (e) {
+                if (e.status !== 404) throw e;
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner, repo: context.repo.repo, name,
+                  color: labelColours[name] || 'ededed',
+                });
+              }
+            };
             for (const nv of news) {
+              const labels = [nv.slug, 'software-update'];
+              for (const l of labels) await ensureLabel(l);
               const data = JSON.parse(fs.readFileSync(`data/${nv.slug}.json`, 'utf8'));
               const entry = data.find(v => v.version === nv.version) || { notes: [] };
               const notes = (entry.notes || [])
@@ -134,6 +154,7 @@ jobs:
                 repo: context.repo.repo,
                 title: `New ${nv.label} software version: ${nv.version}`,
                 body,
+                labels,
               });
               core.info(`Opened issue for ${nv.label} ${nv.version}`);
             }
