@@ -35,6 +35,10 @@ every version is dated by **"First tracked"** — when this tracker first observ
   the newer models. The
   [owner's manual page](https://www.polestar.com/uk/manual/polestar-2/2027/software-updates/)
   (Remix `releaseNotes.content.body` blob) is the fallback.
+  The same feed carries **quality bulletins** (recall and compliance notices such as
+  QB-RP1016). These are collected across all markets into
+  `data/polestar-2.bulletins.json` (bulletin number, title, text, markets,
+  `first_seen`), and the workflow opens an issue when a new bulletin appears.
 - **Polestar 3** — read from Polestar's public, unauthenticated release-notes JSON
   API. The scraper uses the current Volvo car-content hostname
   (`support-car-content.volvo.care`); the old Polestar-prefixed host no longer

@@ -782,6 +782,74 @@ def fetch_incar_versions(project_code: str, market_id: str) -> list:
     return parse_manual_html_versions("\n".join(html_parts))
 
 
+# Quality bulletins (QBs) that appear in the in-car feed but are not Polestar 2
+# bulletins: "123456" is a "QB test" placeholder and "29998" is a Volvo recall
+# letter for S60/V60/XC40/XC60/XC90 etc. that is attached to a few markets.
+IGNORED_BULLETINS = {"123456", "29998"}
+# Markets whose bulletin text is used, in order of preference (English first).
+BULLETIN_TEXT_MARKETS = ("uk", "au", "us", "en-middleeast", "en-cn")
+
+
+def bulletin_text(content_html: str) -> list:
+    """Visible paragraphs of a bulletin's HTML, without its leading title."""
+    parser = _ManualReleaseNotesHTMLParser()
+    parser.feed(content_html)
+    return [value for tag, value in parser.blocks if tag not in {"h1"}]
+
+
+def fetch_incar_bulletins(project_code: str) -> list:
+    """Collect quality bulletins across every market in the in-car feed.
+
+    Returns [{qb, title, text[], markets[]}] sorted by bulletin number. A bulletin
+    is listed once, with the markets it appears in; its text comes from the first
+    English market that carries it (else the first market that does)."""
+    index = json.loads(fetch(
+        f"{INCAR_BASE}/api/quality-info-bundle/{project_code}/{INCAR_PLACEHOLDER_VIN}"
+        "?content-model-version=2"
+    ))
+    entries = index.get("content", [])
+    if not entries:
+        raise RuntimeError(f"quality-info index for {project_code} had no content entries")
+    docs = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for entry, doc in zip(entries, pool.map(lambda e: json.loads(fetch(e["url"])), entries)):
+            docs[entry["marketId"]] = doc
+    found: dict = {}
+    for market, doc in docs.items():
+        for qb in doc.get("qualityBulletins", []):
+            number = str(qb.get("qbNumber") or "").strip()
+            if not number or number in IGNORED_BULLETINS:
+                continue
+            item = found.setdefault(number, {"qb": number, "markets": [], "_by_market": {}})
+            item["markets"].append(market)
+            item["_by_market"][market] = qb
+    bulletins = []
+    for number, item in found.items():
+        by_market = item.pop("_by_market")
+        source = next((by_market[m] for m in BULLETIN_TEXT_MARKETS if m in by_market),
+                      by_market[sorted(by_market)[0]])
+        item["title"] = (source.get("title") or f"QB-{number}").strip()
+        item["text"] = bulletin_text(source.get("content", ""))
+        item["markets"] = sorted(item["markets"])
+        bulletins.append(item)
+    return sorted(bulletins, key=lambda b: b["qb"])
+
+
+def update_bulletins(model: dict) -> list:
+    """Refresh data/<slug>.bulletins.json, keeping each bulletin's first_seen date."""
+    path = DATA_DIR / f"{model['slug']}.bulletins.json"
+    try:
+        previous = {b["qb"]: b for b in json.loads(path.read_text(encoding="utf-8"))}
+    except Exception:
+        previous = {}
+    today = datetime.date.today().isoformat()
+    bulletins = fetch_incar_bulletins(model["project_code"])
+    for b in bulletins:
+        b["first_seen"] = previous.get(b["qb"], {}).get("first_seen", today)
+    path.write_text(json.dumps(bulletins, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return bulletins
+
+
 def scrape_model(model: dict, local: str | None):
     """Return ``(versions, meta)`` for one model: the sorted, first-seen-stamped
     version list plus a per-model meta dict.
@@ -936,6 +1004,17 @@ def main():
         up = meta.get("upcoming") or []
         print(f"  {slug}: {len(versions)} versions, latest {versions[0]['version']}"
               + (f", {len(up)} upcoming" if model.get("source") == "api" else ""))
+
+    # Quality bulletins (recall and compliance notices) from the in-car feed. A
+    # failure here keeps the last saved file and never blocks the version update.
+    for model in MODELS:
+        if model.get("source") != "incar" or local_map.get(model["slug"]):
+            continue
+        try:
+            bulletins = update_bulletins(model)
+            print(f"  {model['slug']}: {len(bulletins)} quality bulletins")
+        except Exception as exc:
+            print(f"::warning title=Quality bulletins::{model['slug']}: {exc}")
 
     # Splice the combined DATA object (keyed by slug) + META + MODELS metadata into index.html.
     models_meta = [{"slug": m["slug"], "label": m["label"], "manual_url": m["manual_url"]} for m in MODELS]

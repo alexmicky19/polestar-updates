@@ -68,6 +68,24 @@ jobs:
           )
           echo "new versions: ${new_json}"
 
+          # New quality bulletins (recall / compliance notices), by bulletin number.
+          new_qb_json=$(python3 - <<'PY'
+          import json, subprocess, pathlib
+          new = []
+          for p in sorted(pathlib.Path("data").glob("*.bulletins.json")):
+              slug = p.name[:-len(".bulletins.json")]
+              try:
+                  old = {b["qb"] for b in json.loads(subprocess.check_output(
+                      ["git", "show", f"HEAD:{p}"], text=True, stderr=subprocess.DEVNULL))}
+              except Exception:
+                  continue  # first run for this file: bootstrap, no notifications
+              new += [{"slug": slug, "qb": b["qb"]} for b in json.loads(p.read_text(encoding="utf-8"))
+                      if b["qb"] not in old]
+          print(json.dumps(new))
+          PY
+          )
+          echo "new bulletins: ${new_qb_json}"
+
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -94,6 +112,9 @@ jobs:
           {
             echo "new_versions<<EOF"
             echo "${new_json}"
+            echo "EOF"
+            echo "new_bulletins<<EOF"
+            echo "${new_qb_json}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
@@ -136,4 +157,36 @@ jobs:
                 body,
               });
               core.info(`Opened issue for ${nv.label} ${nv.version}`);
+            }
+
+      - name: Open an issue per new quality bulletin
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const news = JSON.parse(${{ toJSON(steps.commit.outputs.new_bulletins) }} || '[]');
+            if (!news.length) { core.info('No new quality bulletins.'); return; }
+            const labels = { 'polestar-2': 'Polestar 2', 'polestar-3': 'Polestar 3', 'polestar-4': 'Polestar 4', 'polestar-5': 'Polestar 5' };
+            for (const nb of news) {
+              const all = JSON.parse(fs.readFileSync(`data/${nb.slug}.bulletins.json`, 'utf8'));
+              const b = all.find(x => x.qb === nb.qb);
+              if (!b) continue;
+              const label = labels[nb.slug] || nb.slug;
+              const body = [
+                `A new **${label}** quality bulletin **${b.title}** appeared in the in-car feed.`,
+                '',
+                (b.text || []).join('\n\n') || '_(no text)_',
+                '',
+                `**Markets:** ${(b.markets || []).join(', ')}`,
+                '',
+                '_Opened automatically by the update-data workflow._',
+              ].join('\n');
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `New ${label} quality bulletin: ${b.title}`,
+                body,
+              });
+              core.info(`Opened issue for ${label} ${b.title}`);
             }
