@@ -26,11 +26,15 @@ persisted per version in `data/<model>.json` so dates stay stable across runs.
 Polestar publishes **no explicit release date** for software in either source, so
 every version is dated by **"First tracked"** — when this tracker first observed it.
 
-- **Polestar 2** — scraped from the owner's manual
-  ([Software updates, UK view](https://www.polestar.com/uk/manual/polestar-2/2027/software-updates/)),
-  which embeds the release notes as a Remix context blob
-  (`releaseNotes.content.body`). Polestar 2 is **not** exposed by the JSON API, so
-  it stays HTML-scraped.
+- **Polestar 2** — read from Volvo's public in-car support-content API, the same
+  source the car's Owner's Manual app uses
+  (`/api/in-car-support-content/legacy/polestar/api/quality-info-bundle/P319/<VIN>`).
+  The VIN is not used to filter the response, so a placeholder is sent. The index
+  links one JSON document per market; the UK document's `releaseNotes[0].content`
+  holds the release-notes HTML. Polestar 2 is not in the car-content API used for
+  the newer models. The
+  [owner's manual page](https://www.polestar.com/uk/manual/polestar-2/2027/software-updates/)
+  (Remix `releaseNotes.content.body` blob) is the fallback.
 - **Polestar 3** — read from Polestar's public, unauthenticated release-notes JSON
   API. The scraper uses the current Volvo car-content hostname
   (`support-car-content.volvo.care`); the old Polestar-prefixed host no longer
