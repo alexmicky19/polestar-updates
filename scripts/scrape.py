@@ -5,10 +5,12 @@ per-model data.json / feed.xml.
 
 Two data sources, chosen per model via its `source` field:
 
-- "html" (Polestar 2): the manual page server-renders a Remix context blob that
-  contains a `releaseNotes.content.body` structure. We fetch the HTML, isolate that
-  object by balanced-brace scanning, and walk it into a flat list of {version,
-  notes[]}. P2 is not exposed by the JSON API, so it stays HTML-scraped.
+- "incar" (Polestar 2): P2 is not in the car-content API used for the newer models,
+  but the in-car Owner's Manual app reads its release notes from Volvo's public
+  in-car support-content API (`quality-info-bundle/P319/<VIN>`). The VIN slot is not
+  used for filtering (any VIN returns the same index), so a placeholder is sent. The
+  index lists one JSON document per market; its `releaseNotes[0].content` is HTML
+  that we parse by headings. The manual page's Remix blob is the fallback.
 - "api" (Polestar 3 and Polestar 4): the manual page is backed by a public JSON
   API. We resolve the en-GB release-notes document and read structured segments,
   including market/config validity gates. The public manual is only a last-resort
@@ -34,7 +36,9 @@ MODELS = [
     {
         "slug": "polestar-2",
         "label": "Polestar 2",
-        "source": "html",
+        "source": "incar",
+        "project_code": "P319",
+        "market_id": "uk",
         "manual_url": "https://www.polestar.com/uk/manual/polestar-2/2027/software-updates/",
     },
     {
@@ -69,6 +73,12 @@ API_BASE = API_BASES[0]
 # Lists every model and the software versions Polestar has *registered* (incl. builds
 # not yet published as release notes). Used to derive the "in the pipeline" list.
 AVAILABLE_MODELS_PATH = "/api/car-content/available-car-models"
+
+# In-car support-content API used by the Owner's Manual app on Polestar 2. The path
+# takes a project code and a VIN; the VIN is not used to filter the response, so a
+# placeholder (all-zero serial) is sent rather than any real car's VIN.
+INCAR_BASE = "https://www.volvocars.com/api/in-car-support-content/legacy/polestar"
+INCAR_PLACEHOLDER_VIN = "LPSVSEDEEML000000"
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
 
@@ -756,6 +766,22 @@ def parse_manual_html_versions(page: str) -> list:
     return [item for item in versions if item["notes"]]
 
 
+def fetch_incar_versions(project_code: str, market_id: str) -> list:
+    """Read release notes from the in-car support-content API (Polestar 2)."""
+    index = json.loads(fetch(
+        f"{INCAR_BASE}/api/quality-info-bundle/{project_code}/{INCAR_PLACEHOLDER_VIN}"
+        "?content-model-version=2"
+    ))
+    entry = next((c for c in index.get("content", []) if c.get("marketId") == market_id), None)
+    if entry is None:
+        raise RuntimeError(f"market {market_id!r} not in quality-info index for {project_code}")
+    doc = json.loads(fetch(entry["url"]))
+    if doc.get("projectCode") not in (None, project_code):
+        raise RuntimeError(f"unexpected projectCode {doc.get('projectCode')!r}")
+    html_parts = [rn.get("content", "") for rn in doc.get("releaseNotes", [])]
+    return parse_manual_html_versions("\n".join(html_parts))
+
+
 def scrape_model(model: dict, local: str | None):
     """Return ``(versions, meta)`` for one model: the sorted, first-seen-stamped
     version list plus a per-model meta dict.
@@ -804,6 +830,19 @@ def scrape_model(model: dict, local: str | None):
             meta["source_used"] = "manual_fallback"
             meta["api_error"] = str(api_error)
             meta["upcoming"] = []
+    elif model.get("source") == "incar" and not local:
+        try:
+            versions = fetch_incar_versions(model["project_code"], model["market_id"])
+            validate_model_versions(versions, cached)
+            meta["source_used"] = "incar_api"
+            meta["incar_project_code"] = model["project_code"]
+        except Exception as exc:
+            print(f"  in-car API failed for {model['slug']}: {exc}", file=sys.stderr)
+            page = fetch(model["manual_url"])
+            versions = parse_versions(extract_release_notes_object(page))
+            validate_model_versions(versions, cached)
+            meta["source_used"] = "manual_fallback"
+            meta["incar_error"] = str(exc)
     else:
         page = pathlib.Path(local).read_text(encoding="utf-8", errors="replace") if local else fetch(model["manual_url"])
         rn = extract_release_notes_object(page)
