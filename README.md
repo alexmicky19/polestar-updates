@@ -90,7 +90,7 @@ it automatically.
 Version data lives in `data/<model>.json`, is mirrored into the `DATA` object embedded
 in `index.html`, and drives the per-model feeds. A GitHub Action refreshes it:
 
-- **`.github/workflows/update-data.yml`** runs `scripts/scrape.py` every Monday
+- **`.github/workflows/update-data.yml`** runs `scripts/scrape.py` every 6 hours
   (and on-demand via the Actions tab → *Update Polestar software data* → *Run workflow*).
 - The scraper fetches each model's manual, parses the embedded release-notes data,
   regenerates `index.html` + `data/*.json` + `feed-*.xml`, and commits only if something

@@ -2,8 +2,10 @@ name: Update Polestar software data
 
 on:
   schedule:
-    # Weekly, Mondays 07:13 UTC (off-peak minute to avoid the top-of-hour rush).
-    - cron: "13 7 * * 1"
+    # Every 6 hours at :13 (off-peak minute to avoid the top-of-hour rush).
+    # Actions minutes are free for public repos. Runs on the same day only commit
+    # when a version actually changes, because the page and feeds carry the date only.
+    - cron: "13 */6 * * *"
   workflow_dispatch: {}   # allow manual runs from the Actions tab
 
 permissions:
